@@ -1,0 +1,308 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hydrogenie v30 · Type studio</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5f1;color:#142338;font:15px system-ui,sans-serif;margin:0}main{max-width:1180px;margin:auto;padding:4vh 4vw}header,.row,footer,.controls,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{margin-bottom:32px}h1{font-size:27px;letter-spacing:-1.2px;margin:0}small,.tag{font:600 11px monospace;letter-spacing:1.5px;text-transform:uppercase;color:#526375}.end{margin-left:auto}button,textarea{font:inherit;color:inherit}button{background:transparent;border:1px solid #ced4d8;border-radius:8px;padding:8px 13px;cursor:pointer;font-weight:550;font-size:13px}button:hover{background:#ffe4dd;border-color:#ea8e79}button:focus-visible,textarea:focus{outline:2px solid #d84e36;outline-offset:2px}#save{background:#142338;color:white;border:0;padding:12px 17px}#save:hover{background:#304762}button:disabled{opacity:.4}textarea{width:100%;border:1px solid #cbd2d6;border-radius:12px;padding:16px 18px;resize:vertical;min-height:78px;font-size:20px;margin:10px 0 0;line-height:1.4}section{background:white;border-radius:16px;border:1px solid #d9dedf;overflow:hidden;margin-top:16px}.controls{gap:18px 26px;padding:18px 22px;border-bottom:1px solid #e6e9ea;font-size:14px;font-weight:550}label{cursor:pointer;gap:8px}input{accent-color:#cb432e;margin:0}input[type=checkbox]{width:18px;height:18px}input[type=range]{width:clamp(110px,16vw,210px)}output{font:600 14px monospace;background:#ffe9e4;padding:5px 7px;border-radius:6px}#canvas{padding:24px;min-height:270px;display:grid;place-items:center;grid-template-columns:minmax(0,1fr)}#canvas svg{display:block;width:100%;height:auto}footer{padding:14px 22px;border-top:1px solid #e6e9ea;font-size:13px;color:#536273}#message{color:#ab341a}#shelf{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}#shelf button{background:white;padding:0;width:34px;height:40px;font:16px monospace}#shelf button:hover{background:#ffded6}details{margin-top:22px}summary{cursor:pointer;font-weight:600}p{font-size:13px;color:#556473}#reset{border:0;padding:6px;color:#536273} @media(max-width:730px){.controls{padding:14px;gap:14px}.controls .end{margin:0}#canvas{padding:10px;min-height:180px}header{margin-bottom:20px}header small{display:none}main{padding:20px 12px}.row{gap:6px}footer{padding:12px}}
+.lig{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0}.lig button{display:flex;align-items:center;background:white;gap:10px;padding:6px 14px}.lig button:hover{background:#ffe4dd}.lig p{margin:0;max-width:380px}select{font:inherit;color:inherit;border:1px solid #ced4d8;background:white;border-radius:6px;padding:6px}#mapping table{width:100%;border-collapse:collapse;table-layout:fixed}
+#mapping th,#mapping td{text-align:left;padding:7px 12px;border-top:1px solid #e6e9ea;overflow-wrap:anywhere}
+#mapping th{background:#f4f6f7;font-size:13px}
+#mapping td{font:14px/1.5 monospace}
+#mapping th:first-child{width:25%}#mapping th:last-child{width:24%;text-align:center}
+#mapping svg{display:block;width:100%;height:88px;margin:auto}
+#mapping tr:hover{background:#fff7f5}
+#mapping p{margin:12px 20px}
+#mapping code{display:inline-block}
+@media(max-width:550px){#mapping td,#mapping th{padding:5px;font-size:11px}}
+</style>
+<main><header><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="12" cy="26" r="10" fill="#ffc5b9"/><circle cx="26" cy="12" r="10" fill="#ee725c"/><path d="M8 4V34M8 26a10 10 0 0 1 20 0V34" fill="none" stroke="#142338" stroke-width="4" stroke-linecap="round"/></svg><h1>Hydrogenie</h1><small>Type studio</small><button class="end" id="play" style="background:#142338;color:white;min-width:85px">▶ Play</button><button id="save">↓ &nbsp; Download SVG</button></header>
+<div class="row"><label for="entry" class="tag">Your text</label><button class="end" id="sample">Example</button><button id="letters">a–z</button><button id="digits">0–9</button><button id="punct">Punctuation</button><button id="abc">All</button><button id="clear">Clear</button></div>
+<textarea id="entry" spellcheck="false" rows="2" placeholder="Type or paste your text here">flight &amp; jitter</textarea>
+<section><div class="controls"><label><input type="checkbox" id="discs" checked>Show discs</label><label><input id="unicode" type="checkbox" aria-controls="mapping">Unicode</label><label>Font set <select id="alt"><option value="standard">Standard</option><option value="alternative">Alternative</option><option value="proportional" >Proportional</option><option value="compact" selected>Compact</option></select></label><label><input type="checkbox" id="kerning">Kerning (Compact)</label><label class="end">Disc gap <input type="range" id="pitch" min=".15" max="1" step=".05" value=".5"><output id="value">0.50</output></label><label>Stroke width <input type="range" id="stroke" min="0.05" max="1" step="0.01" value="0.25"><output for="stroke" id="weight">0.25</output></label><button id="reset">Reset</button></div>
+<div id="canvas"></div><footer><span id="styleName"></span><span id="message" role="status"></span><span class="end" id="count"></span></footer></section>
+<section id="mapping" hidden><div class="controls"><strong>Unicode mapping</strong><span id="mapLabel" class="end"></span></div>
+<p>Names follow the <a href="https://www.unicode.org/reports/tr44/">Unicode Character Database</a>. Capitals use lowercase forms. Straight quotes use the closing designs. The final row shows the joined hy sequence.</p>
+<table><thead><tr><th>Code</th><th>Official Unicode name</th><th>SVG</th></tr></thead><tbody id="mapRows"></tbody></table></section>
+<div class="lig" role="group" aria-label="Ligature keyboard"><span class="tag">Ligatures</span><button id="ampKey" aria-label="Insert ampersand"><span id="ampIcon"></span>&amp;</button><button id="hyKey" aria-label="Insert joined h and y"><span id="hyIcon"></span>hy</button><p>Use the hy key for a joined pair. Typing h and y separately preserves the individual letters.</p></div><details open><summary>Insert a character</summary><div id="shelf"></div><p>Kerning applies 1,398 Compact pair adjustments from the supplied table. Tightening is limited to 80% of the disc gap at small settings. Capitals render as lowercase. Press Enter for a new line. Each disc is 1 unit across. The stroke is centred on its edge. Disc gap controls the space between edges on both axes. Reset restores a 0.50 gap and 0.25 stroke. In Proportional and Compact the discs within each ligature always touch. Proportional and Compact fit each character to its horizontal strokes and curves. All bracket pairs span three discs. Compact also fits m and w into one unit each. Half-discs show their occupied space. Single vertical strokes have no disc.</p></details></main>
+<script>
+const glyphs={
+ "¡": "M0 -1 V0 M0 1 V3.6",
+ "¿": "M0 -1 V0 M0 1 V1.6 A1 1 0 1 0 1 2.6",
+ "+": "M0 -1 V1 M-1 0 H1",
+ "=": "M-1 -1 H1 M-1 1 H1",
+ "*": "M-1 -1 A1 1 0 0 1 -1 1 M1 -1 A1 1 0 0 0 1 1 M-1 0 H1",
+ "a": "m 2 0 a 1 1 0 0 0 -2 0 a 1 1 0 0 0 2 0 v 1",
+ "b": "m 0 -3.6 v 3.6 a 1 1 0 0 1 2 0 a 1 1 0 0 1 -2 0",
+ "c": "M2 0 A1 1 0 1 0 1 1",
+ "d": "M2 0 A1 1 0 0 0 0 0 A1 1 0 0 0 2 0 M2 -3.6 V0",
+ "e": "m 0 0 h 2 a 1 1 0 1 0 -1 1",
+ "f": "M1 -2.6 A1 1 0 0 0 -1 -2.6 V1 M-1 0 A1 1 0 0 1 0 -1",
+ "g": "M1 0 A1 1 0 0 0 -1 0 A1 1 0 0 0 1 0 V2.6 A1 1 0 0 1 -1 2.6",
+ "h": "M0 -3.6 V1 M0 0 a 1 1 0 0 1 2 0 v 1",
+ "i": "M0 -1 V1",
+ "j": "M1 -1 V2.6 A1 1 0 0 1 -1 2.6 M1 0 A1 1 0 0 1 0 1",
+ "k": "M0 -3.6 V1 M2 0 H0 A1 1 0 0 0 1 1",
+ "l": "m 0 -3.6 v 3.6 a 1 1 0 0 0 1 1",
+ "m": "m 0 1 v -1 a 1 1 0 0 1 2 0 h .6 a 1 1 0 0 1 2 0 v 1",
+ "n": "m 0 1 v -1 a 1 1 0 0 1 2 0 v 1",
+ "o": "M1 -1 A1 1 0 0 0 1 1 A1 1 0 0 0 1 -1",
+ "p": "M0 0 V3.6 M0 0 A1 1 0 0 1 2 0 A1 1 0 0 1 0 0",
+ "q": "m 2 0 a 1 1 0 0 0 -2 0 a 1 1 0 0 0 2 0 v 3.6",
+ "r": "M-1 1 V0 A1 1 0 0 1 1 0",
+ "s": "M2 -1 H1 A1 1 0 0 0 0 0 H2 A1 1 0 0 1 1 1 H0",
+ "t": "M-1 -3.6 V0 A1 1 0 0 0 1 0 M-1 -2.6 A1 1 0 0 0 0 -1.6",
+ "u": "m 0 -1 v 1 a 1 1 0 0 0 2 0 v -1",
+ "v": "m 0 -1 v 2 a 1 1 0 0 0 1 -1 v -1",
+ "w": "m 0 -1 v 1 a 1 1 0 0 0 2 0 h .6 a 1 1 0 0 0 2 0 v -1",
+ "x": "M0 -1 A1 1 0 0 1 0 1 M2 -1 A1 1 0 0 0 2 1",
+ "y": "M-1 -1 V0 A1 1 0 0 0 1 0 M1 -1 V3.6",
+ "z": "M0 -1 H1 A1 1 0 0 1 2 0 H0 A1 1 0 0 0 1 1 H2",
+ "0": "M0 -1 A1 1 0 0 0 0 1 A1 1 0 0 0 0 -1 Z",
+ "1": "M-1 0 A1 1 0 0 1 0 -1 V1",
+ "2": "M-0.5 -1 H0 A1 1 0 0 1 1 0 H-1 V1 H1",
+ "3": "M-1 -1 H0 A1 1 0 0 1 0 1 H-1 M0 0 H1",
+ "4": "M0 -1 A1 1 0 0 0 -1 0 H1 M1 -1 V1",
+ "5": "M1 -1 H-1 V0 H1 A1 1 0 0 1 0 1 H-0.5",
+ "6": "M0 -1 A1 1 0 1 0 1 0 H-1",
+ "7": "M-1 -1 H0 A1 1 0 0 1 1 0 V1",
+ "8": "M0 -1 A1 1 0 0 0 0 1 A1 1 0 0 0 0 -1 Z M-1 0 H1",
+ "9": "M-1 0 H1 M-1 0 A1 1 0 1 1 0 1",
+ "\u00a3": "M1 -1 H0 A1 1 0 0 0 -1 0 V1 H1 M-1 0 H0",
+ "$": "M1 -1 H0 A1 1 0 0 0 -1 0 H1 A1 1 0 0 1 0 1 H-1 M0 -1 V1",
+ "\u20ac": "M1 -1 H0 A1 1 0 0 0 0 1 H1 M-1 0 H0",
+ "%": "M0 -3.6 A1 1 0 0 0 -1 -2.6 H0 Z M1 -2.6 A1 1 0 0 1 0 -1.6 V-1 A1 1 0 0 0 -1 0 M0 1 A1 1 0 0 0 1 0 H0 Z",
+ ".": "M0 0 V1",
+ "-": "M-1 0 H1",
+ "_": "M-1 1 H1",
+ "?": "M-1 -2.6 A1 1 0 1 1 0 -1.6 V-1 M0 0 V1",
+ "!": "M0 -3.6 V-1 M0 0 V1",
+ "@": "M1 0 A1 1 0 0 0 -1 0 A1 1 0 0 0 1 0 M-1 -1.6 H1 V1",
+ "&": "M1 0 A1 1 0 0 1 -1 0 V-2.6 A1 1 0 0 1 1 -2.6 H1.6 V0 A1 1 0 0 0 2.6 1 M-1 -2.6 A1 1 0 0 0 0 -1.6 H2.6",
+ "'": "M0 -3.6 A1 1 0 0 1 1 -2.6",
+ "\"": "M0 -3.6 V-2.6 M0 -3.6 A1 1 0 0 1 1 -2.6",
+ "(": "M0 -3.6 A1 1 0 0 0 -1 -2.6 V2.6 A1 1 0 0 0 0 3.6",
+ ")": "M0 -3.6 A1 1 0 0 0 -1 -2.6 V2.6 A1 1 0 0 0 0 3.6",
+ "[": "M0 -3.6 H-1 V3.6 H0",
+ "]": "M0 -3.6 H-1 V3.6 H0",
+ "{": "M0 -3.6 A1 1 0 0 1 0 -1.6 V-1 A1 1 0 0 1 0 1 V1.6 A1 1 0 0 1 0 3.6",
+ "}": "M0 -3.6 A1 1 0 0 1 0 -1.6 V-1 A1 1 0 0 1 0 1 V1.6 A1 1 0 0 1 0 3.6"
+}, variants={
+ "\u00a3": "M1 -3.6 H0 A1 1 0 0 0 -1 -2.6 V1 H1 M-1 -1.6 H0 M-1 -1 H0",
+ "$": "M1 -3.6 H0 A1 1 0 0 0 -1 -2.6 V-1.3 H1 V0 A1 1 0 0 1 0 1 H-1 M0 -3.6 V1",
+ "\u20ac": "M1 -3.6 H0 A1 1 0 0 0 -1 -2.6 V0 A1 1 0 0 0 0 1 H1 M-1 -1.6 H0 M-1 -1 H0",
+ "s": "m 1 -1 a 1 1 0 0 0 -1 1 h 2 a 1 1 0 0 1 -1 1",
+ "z": "m 1 -1 a 1 1 0 0 1 1 1 h -2 a 1 1 0 0 0 1 1",
+ "&": "M1 0 A1 1 0 1 0 0 1 M1.6 -1 V0 A1 1 0 0 0 2.6 1 M-1 0 H2.6"
+};
+const el=id=>document.getElementById(id), entry=el('entry'), canvas=el('canvas'),pitch=el('pitch'), alt=el('alt'), discs=el('discs');
+const joined='h\u200dy',hy='\ue000';
+glyphs[hy]='M-1 -3.6 V1 M-1 0 A1 1 0 0 1 1 0 h.6 a1 1 0 0 0 2 0 M3.6 -1 V3.6';
+const stroke=el('stroke');
+const joinedPair=c=>prop()&&(c===hy||c==='&');
+function icon(d){return '<svg aria-hidden="true" width="42" height="48" viewBox="-1.3 -2.7 4.6 5.4"><path d="'+d+'" stroke="#142338" stroke-width="'+Number(stroke.value)+'"  fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+
+
+const proportional={
+ c:'M1 -1 A1 1 0 0 0 1 1',
+
+ t:'M-1 -3.6 V0 A1 1 0 0 0 0 1 M-1 -2.6 A1 1 0 0 0 0 -1.6',
+ f:'M0 -3.6 A1 1 0 0 0 -1 -2.6 V1 M-1 0 A1 1 0 0 1 0 -1',
+ j:'M1 -1 V2.6 A1 1 0 0 1 0 3.6 M1 0 A1 1 0 0 1 0 1',
+ l:'M0 -3.6 V0 A1 1 0 0 0 1 1',
+ r:'M-1 1 V0 A1 1 0 0 1 0 -1'
+};
+const compactForms={
+ w:'M0 -1 V0 A1 1 0 0 0 2 0 V-1 M1 0 V1',
+ m:'M0 1 V0 A1 1 0 0 1 2 0 V1 M1 -1 V0'
+};
+const compact=()=>alt.value==='compact';
+const prop=()=>compact()||alt.value==='proportional';
+// Half-disc silhouettes after applying the bracket reflections.
+const rightHalf=c=>`jv’”'")]}`.includes(c);
+const narrow=c=>prop()&&(rightHalf(c)||'ctflr1‘“([{'.includes(c));
+
+const tight=c=>c==='i'||(prop()&&'.!¡'.includes(c));
+const kerning=el('kerning');
+// Hydrogenie-Compact-kerning.csv, in disc units. Unlisted pairs have zero adjustment.
+const kernPairs={"0?":-0.2,"0\u00bf":-0.2,"0'":-0.2,"0\"":-0.2,"0\u2018":-0.2,"0\u2019":-0.2,"0\u201c":-0.2,"0\u201d":-0.2,"0)":-0.2,"0]":-0.2,"1?":-0.2,"1\u00bf":-0.2,"1'":-0.2,"1\"":-0.2,"1\u2018":-0.2,"1\u2019":-0.2,"1\u201c":-0.2,"1\u201d":-0.2,"1)":-0.2,"1]":-0.2,"2?":-0.2,"2\u00bf":-0.2,"2'":-0.2,"2\"":-0.2,"2\u2018":-0.2,"2\u2019":-0.2,"2\u201c":-0.2,"2\u201d":-0.2,"2)":-0.2,"2]":-0.2,"3?":-0.2,"3\u00bf":-0.2,"3'":-0.2,"3\"":-0.2,"3\u2018":-0.2,"3\u2019":-0.2,"3\u201c":-0.2,"3\u201d":-0.2,"3)":-0.2,"3]":-0.2,"4?":-0.2,"4\u00bf":-0.2,"4'":-0.2,"4\"":-0.2,"4\u2018":-0.2,"4\u2019":-0.2,"4\u201c":-0.2,"4\u201d":-0.2,"4)":-0.2,"4]":-0.2,"5?":-0.2,"5\u00bf":-0.2,"5'":-0.2,"5\"":-0.2,"5\u2018":-0.2,"5\u2019":-0.2,"5\u201c":-0.2,"5\u201d":-0.2,"5)":-0.2,"5]":-0.2,"67":-0.2,"6?":-0.2,"6\u00bf":-0.2,"6'":-0.2,"6\"":-0.2,"6\u2018":-0.2,"6\u2019":-0.2,"6\u201c":-0.2,"6\u201d":-0.2,"6)":-0.2,"6]":-0.2,"7?":-0.2,"7\u00bf":-0.2,"7'":-0.2,"7\"":-0.2,"7\u2018":-0.2,"7\u2019":-0.2,"7\u201c":-0.2,"7\u201d":-0.2,"7)":-0.2,"7]":-0.2,"8?":-0.2,"8\u00bf":-0.2,"8'":-0.2,"8\"":-0.2,"8\u2018":-0.2,"8\u2019":-0.2,"8\u201c":-0.2,"8\u201d":-0.2,"8)":-0.2,"8]":-0.2,"9?":-0.2,"9\u00bf":-0.2,"9'":-0.2,"9\"":-0.2,"9\u2018":-0.2,"9\u2019":-0.2,"9\u201c":-0.2,"9\u201d":-0.2,"9)":-0.2,"9]":-0.2,"a?":-0.2,"a\u00bf":-0.2,"a'":-0.2,"a\"":-0.2,"a\u2018":-0.2,"a\u2019":-0.2,"a\u201c":-0.2,"a\u201d":-0.2,"a)":-0.2,"a]":-0.2,"b?":-0.2,"b\u00bf":-0.2,"b'":-0.2,"b\"":-0.2,"b\u2018":-0.2,"b\u2019":-0.2,"b\u201c":-0.2,"b\u201d":-0.2,"b)":-0.2,"b]":-0.2,"c-":-0.2,"c?":-0.2,"c\u00bf":-0.2,"c'":-0.2,"c\"":-0.2,"c\u2018":-0.2,"c\u2019":-0.2,"c\u201c":-0.2,"c\u201d":-0.2,"c+":-0.2,"c)":-0.2,"c]":-0.2,"d\u00bf":-0.2,"ej":-0.2,"e_":-0.2,"e?":-0.2,"e\u00bf":-0.2,"e'":-0.2,"e\"":-0.2,"e\u2018":-0.2,"e\u2019":-0.2,"e\u201c":-0.2,"e\u201d":-0.2,"e)":-0.2,"e]":-0.2,"f2":-0.2,"fj":-0.2,"f.":-0.2,"f-":-0.2,"f_":-0.2,"f\u00bf":-0.2,"f'":-0.2,"f\"":-0.2,"f\u2019":-0.2,"f\u201d":-0.2,"f+":-0.2,"g?":-0.2,"g'":-0.2,"g\"":-0.2,"g\u2018":-0.2,"g\u2019":-0.2,"g\u201c":-0.2,"g\u201d":-0.2,"h?":-0.2,"h\u00bf":-0.2,"h'":-0.2,"h\"":-0.2,"h\u2018":-0.2,"h\u2019":-0.2,"h\u201c":-0.2,"h\u201d":-0.2,"h)":-0.2,"h]":-0.2,"i?":-0.2,"i\u00bf":-0.2,"i'":-0.2,"i\"":-0.2,"i\u2018":-0.2,"i\u2019":-0.2,"i\u201c":-0.2,"i\u201d":-0.2,"i)":-0.2,"i]":-0.2,"j?":-0.2,"j'":-0.2,"j\"":-0.2,"j\u2018":-0.2,"j\u2019":-0.2,"j\u201c":-0.2,"j\u201d":-0.2,"k3":-0.2,"k7":-0.2,"kj":-0.2,"kx":-0.2,"k_":-0.2,"k?":-0.2,"k\u00bf":-0.2,"k'":-0.2,"k\"":-0.2,"k\u2018":-0.2,"k\u2019":-0.2,"k\u201c":-0.2,"k\u201d":-0.2,"k=":-0.2,"k)":-0.2,"k]":-0.2,"k}":-0.2,"l1":-0.2,"l4":-0.2,"l5":-0.2,"l7":-0.2,"l9":-0.2,"l%":-0.2,"l-":-0.2,"l?":-0.2,"l\u00bf":-0.2,"l'":-0.2,"l\"":-0.2,"l\u2018":-0.2,"l\u2019":-0.2,"l\u201c":-0.2,"l\u201d":-0.2,"l+":-0.2,"l)":-0.2,"l]":-0.2,"m?":-0.2,"m\u00bf":-0.2,"m'":-0.2,"m\"":-0.2,"m\u2018":-0.2,"m\u2019":-0.2,"m\u201c":-0.2,"m\u201d":-0.2,"m)":-0.2,"m]":-0.2,"n?":-0.2,"n\u00bf":-0.2,"n'":-0.2,"n\"":-0.2,"n\u2018":-0.2,"n\u2019":-0.2,"n\u201c":-0.2,"n\u201d":-0.2,"n)":-0.2,"n]":-0.2,"o?":-0.2,"o\u00bf":-0.2,"o'":-0.2,"o\"":-0.2,"o\u2018":-0.2,"o\u2019":-0.2,"o\u201c":-0.2,"o\u201d":-0.2,"o)":-0.2,"o]":-0.2,"p?":-0.2,"p\u00bf":-0.2,"p'":-0.2,"p\"":-0.2,"p\u2018":-0.2,"p\u2019":-0.2,"p\u201c":-0.2,"p\u201d":-0.2,"p)":-0.2,"p]":-0.2,"q?":-0.2,"q'":-0.2,"q\"":-0.2,"q\u2018":-0.2,"q\u2019":-0.2,"q\u201c":-0.2,"q\u201d":-0.2,"r2":-0.2,"rj":-0.2,"r.":-0.2,"r-":-0.2,"r_":-0.2,"r?":-0.2,"r\u00bf":-0.2,"r'":-0.2,"r\"":-0.2,"r\u2018":-0.2,"r\u2019":-0.2,"r\u201c":-0.2,"r\u201d":-0.2,"r+":-0.2,"r)":-0.2,"r]":-0.2,"s?":-0.2,"s\u00bf":-0.2,"s'":-0.2,"s\"":-0.2,"s\u2018":-0.2,"s\u2019":-0.2,"s\u201c":-0.2,"s\u201d":-0.2,"s)":-0.2,"s]":-0.2,"t1":-0.2,"t4":-0.2,"t5":-0.2,"t7":-0.2,"t9":-0.2,"t%":-0.2,"t-":-0.2,"t?":-0.2,"t\u00bf":-0.2,"t\u2018":-0.2,"t\u201c":-0.2,"t+":-0.2,"t)":-0.2,"t]":-0.2,"u?":-0.2,"u\u00bf":-0.2,"u'":-0.2,"u\"":-0.2,"u\u2018":-0.2,"u\u2019":-0.2,"u\u201c":-0.2,"u\u201d":-0.2,"u)":-0.2,"u]":-0.2,"v?":-0.2,"v\u00bf":-0.2,"v'":-0.2,"v\"":-0.2,"v\u2018":-0.2,"v\u2019":-0.2,"v\u201c":-0.2,"v\u201d":-0.2,"v)":-0.2,"v]":-0.2,"w?":-0.2,"w\u00bf":-0.2,"w'":-0.2,"w\"":-0.2,"w\u2018":-0.2,"w\u2019":-0.2,"w\u201c":-0.2,"w\u201d":-0.2,"w)":-0.2,"w]":-0.2,"x-":-0.2,"x?":-0.2,"x\u00bf":-0.2,"x'":-0.2,"x\"":-0.2,"x\u2018":-0.2,"x\u2019":-0.2,"x\u201c":-0.2,"x\u201d":-0.2,"x+":-0.2,"x)":-0.2,"x]":-0.2,"y?":-0.2,"y'":-0.2,"y\"":-0.2,"y\u2018":-0.2,"y\u2019":-0.2,"y\u201c":-0.2,"y\u201d":-0.2,"z?":-0.2,"z\u00bf":-0.2,"z'":-0.2,"z\"":-0.2,"z\u2018":-0.2,"z\u2019":-0.2,"z\u201c":-0.2,"z\u201d":-0.2,"z)":-0.2,"z]":-0.2,"\u00a3-":-0.2,"\u00a3?":-0.2,"\u00a3\u00bf":-0.2,"\u00a3'":-0.2,"\u00a3\"":-0.2,"\u00a3\u2018":-0.2,"\u00a3\u2019":-0.2,"\u00a3\u201c":-0.2,"\u00a3\u201d":-0.2,"\u00a3+":-0.2,"\u00a3)":-0.2,"\u00a3]":-0.2,"$?":-0.2,"$\u00bf":-0.2,"$'":-0.2,"$\"":-0.2,"$\u2018":-0.2,"$\u2019":-0.2,"$\u201c":-0.2,"$\u201d":-0.2,"$)":-0.2,"$]":-0.2,"\u20ac-":-0.2,"\u20ac?":-0.2,"\u20ac\u00bf":-0.2,"\u20ac'":-0.2,"\u20ac\"":-0.2,"\u20ac\u2018":-0.2,"\u20ac\u2019":-0.2,"\u20ac\u201c":-0.2,"\u20ac\u201d":-0.2,"\u20ac+":-0.2,"\u20ac)":-0.2,"\u20ac]":-0.2,"%7":-0.2,"%\u00bf":-0.2,"%)":-0.2,"%]":-0.2,".7":-0.2,".?":-0.2,".\u00bf":-0.2,".'":-0.2,".\"":-0.2,".\u2018":-0.2,".\u2019":-0.2,".\u201c":-0.2,".\u201d":-0.2,".)":-0.2,".]":-0.2,"-3":-0.2,"-7":-0.2,"-j":-0.2,"-x":-0.2,"-_":-0.2,"-?":-0.2,"-\u00bf":-0.2,"-'":-0.2,"-\"":-0.2,"-\u2018":-0.2,"-\u2019":-0.2,"-\u201c":-0.2,"-\u201d":-0.2,"-=":-0.2,"-)":-0.2,"-]":-0.2,"-}":-0.2,"_1":-0.2,"_4":-0.2,"_5":-0.2,"_7":-0.2,"_9":-0.2,"_%":-0.2,"_-":-0.2,"_?":-0.2,"_\u00bf":-0.2,"_'":-0.2,"_\"":-0.2,"_\u2018":-0.2,"_\u2019":-0.2,"_\u201c":-0.2,"_\u201d":-0.2,"_+":-0.2,"_)":-0.2,"_]":-0.2,"?0":-0.2,"?1":-0.2,"?2":-0.2,"?3":-0.2,"?4":-0.2,"?5":-0.2,"?6":-0.2,"?7":-0.2,"?8":-0.2,"?9":-0.2,"?a":-0.2,"?c":-0.2,"?d":-0.2,"?e":-0.2,"?g":-0.2,"?i":-0.2,"?j":-0.2,"?m":-0.2,"?n":-0.2,"?o":-0.2,"?p":-0.2,"?q":-0.2,"?r":-0.2,"?s":-0.2,"?u":-0.2,"?v":-0.2,"?w":-0.2,"?x":-0.2,"?y":-0.2,"?z":-0.2,"?\u00a3":-0.2,"?$":-0.2,"?\u20ac":-0.2,"?.":-0.2,"?-":-0.2,"?_":-0.2,"?\u00bf":-0.2,"?\u00a1":-0.2,"?+":-0.2,"?=":-0.2,"?*":-0.2,"\u00bf0":-0.2,"\u00bf1":-0.2,"\u00bf2":-0.2,"\u00bf3":-0.2,"\u00bf4":-0.2,"\u00bf5":-0.2,"\u00bf6":-0.2,"\u00bf7":-0.2,"\u00bf8":-0.2,"\u00bf9":-0.2,"\u00bfa":-0.2,"\u00bfb":-0.2,"\u00bfc":-0.2,"\u00bfd":-0.2,"\u00bfe":-0.2,"\u00bff":-0.2,"\u00bfh":-0.2,"\u00bfi":-0.2,"\u00bfk":-0.2,"\u00bfl":-0.2,"\u00bfm":-0.2,"\u00bfn":-0.2,"\u00bfo":-0.2,"\u00bfq":-0.2,"\u00bfr":-0.2,"\u00bfs":-0.2,"\u00bft":-0.2,"\u00bfu":-0.2,"\u00bfv":-0.2,"\u00bfw":-0.2,"\u00bfx":-0.2,"\u00bfy":-0.2,"\u00bfz":-0.2,"\u00bf\u00a3":-0.2,"\u00bf$":-0.2,"\u00bf\u20ac":-0.2,"\u00bf%":-0.2,"\u00bf.":-0.2,"\u00bf-":-0.2,"\u00bf_":-0.2,"\u00bf?":-0.2,"\u00bf!":-0.2,"\u00bf@":-0.2,"\u00bf&":-0.2,"\u00bf'":-0.2,"\u00bf\"":-0.2,"\u00bf\u2018":-0.2,"\u00bf\u2019":-0.2,"\u00bf\u201c":-0.2,"\u00bf\u201d":-0.2,"\u00bf+":-0.2,"\u00bf=":-0.2,"\u00bf*":-0.2,"\u00bf\ue000":-0.2,"!\u00bf":-0.2,"\u00a1?":-0.2,"\u00a1'":-0.2,"\u00a1\"":-0.2,"\u00a1\u2018":-0.2,"\u00a1\u2019":-0.2,"\u00a1\u201c":-0.2,"\u00a1\u201d":-0.2,"@?":-0.2,"@\u00bf":-0.2,"@\u2018":-0.2,"@\u201c":-0.2,"@)":-0.2,"@]":-0.2,"&0":-0.2,"&1":-0.2,"&2":-0.2,"&3":-0.2,"&4":-0.2,"&5":-0.2,"&6":-0.2,"&7":-0.2,"&8":-0.2,"&9":-0.2,"&a":-0.2,"&b":-0.2,"&c":-0.2,"&d":-0.2,"&e":-0.2,"&f":-0.2,"&g":-0.2,"&h":-0.2,"&i":-0.2,"&j":-0.2,"&k":-0.2,"&l":-0.2,"&m":-0.2,"&n":-0.2,"&o":-0.2,"&p":-0.2,"&q":-0.2,"&r":-0.2,"&s":-0.2,"&t":-0.2,"&u":-0.2,"&v":-0.2,"&w":-0.2,"&x":-0.2,"&y":-0.2,"&z":-0.2,"&\u00a3":-0.2,"&$":-0.2,"&\u20ac":-0.2,"&%":-0.2,"&.":-0.2,"&-":-0.2,"&_":-0.2,"&?":-0.2,"&\u00bf":-0.2,"&!":-0.2,"&\u00a1":-0.2,"&@":-0.2,"&&":-0.2,"&'":-0.2,"&\"":-0.2,"&\u2018":-0.2,"&\u2019":-0.2,"&\u201c":-0.2,"&\u201d":-0.2,"&+":-0.2,"&=":-0.2,"&*":-0.2,"&(":-0.2,"&)":-0.2,"&[":-0.2,"&]":-0.2,"&{":-0.2,"&}":-0.2,"&\ue000":-0.2,"'0":-0.2,"'1":-0.2,"'2":-0.2,"'3":-0.2,"'4":-0.2,"'5":-0.2,"'6":-0.2,"'7":-0.2,"'8":-0.2,"'9":-0.2,"'a":-0.2,"'c":-0.2,"'d":-0.2,"'e":-0.2,"'g":-0.2,"'i":-0.2,"'j":-0.2,"'m":-0.2,"'n":-0.2,"'o":-0.2,"'p":-0.2,"'q":-0.2,"'r":-0.2,"'s":-0.2,"'u":-0.2,"'v":-0.2,"'w":-0.2,"'x":-0.2,"'y":-0.2,"'z":-0.2,"'\u00a3":-0.2,"'$":-0.2,"'\u20ac":-0.2,"'.":-0.2,"'-":-0.2,"'_":-0.2,"'\u00bf":-0.2,"'\u00a1":-0.2,"'+":-0.2,"'=":-0.2,"'*":-0.2,"')":-0.2,"']":-0.2,"\"0":-0.2,"\"1":-0.2,"\"2":-0.2,"\"3":-0.2,"\"4":-0.2,"\"5":-0.2,"\"6":-0.2,"\"7":-0.2,"\"8":-0.2,"\"9":-0.2,"\"a":-0.2,"\"c":-0.2,"\"d":-0.2,"\"e":-0.2,"\"g":-0.2,"\"i":-0.2,"\"j":-0.2,"\"m":-0.2,"\"n":-0.2,"\"o":-0.2,"\"p":-0.2,"\"q":-0.2,"\"r":-0.2,"\"s":-0.2,"\"u":-0.2,"\"v":-0.2,"\"w":-0.2,"\"x":-0.2,"\"y":-0.2,"\"z":-0.2,"\"\u00a3":-0.2,"\"$":-0.2,"\"\u20ac":-0.2,"\".":-0.2,"\"-":-0.2,"\"_":-0.2,"\"\u00bf":-0.2,"\"\u00a1":-0.2,"\"+":-0.2,"\"=":-0.2,"\"*":-0.2,"\")":-0.2,"\"]":-0.2,"\u20180":-0.2,"\u20181":-0.2,"\u20182":-0.2,"\u20183":-0.2,"\u20184":-0.2,"\u20185":-0.2,"\u20186":-0.2,"\u20187":-0.2,"\u20188":-0.2,"\u20189":-0.2,"\u2018a":-0.2,"\u2018c":-0.2,"\u2018d":-0.2,"\u2018e":-0.2,"\u2018g":-0.2,"\u2018i":-0.2,"\u2018j":-0.2,"\u2018m":-0.2,"\u2018n":-0.2,"\u2018o":-0.2,"\u2018p":-0.2,"\u2018q":-0.2,"\u2018r":-0.2,"\u2018s":-0.2,"\u2018u":-0.2,"\u2018v":-0.2,"\u2018w":-0.2,"\u2018x":-0.2,"\u2018y":-0.2,"\u2018z":-0.2,"\u2018\u00a3":-0.2,"\u2018$":-0.2,"\u2018\u20ac":-0.2,"\u2018.":-0.2,"\u2018-":-0.2,"\u2018_":-0.2,"\u2018\u00bf":-0.2,"\u2018\u00a1":-0.2,"\u2018@":-0.2,"\u2018'":-0.2,"\u2018\"":-0.2,"\u2018\u2019":-0.2,"\u2018\u201d":-0.2,"\u2018+":-0.2,"\u2018=":-0.2,"\u2018*":-0.2,"\u20190":-0.2,"\u20191":-0.2,"\u20192":-0.2,"\u20193":-0.2,"\u20194":-0.2,"\u20195":-0.2,"\u20196":-0.2,"\u20197":-0.2,"\u20198":-0.2,"\u20199":-0.2,"\u2019a":-0.2,"\u2019c":-0.2,"\u2019d":-0.2,"\u2019e":-0.2,"\u2019g":-0.2,"\u2019i":-0.2,"\u2019j":-0.2,"\u2019m":-0.2,"\u2019n":-0.2,"\u2019o":-0.2,"\u2019p":-0.2,"\u2019q":-0.2,"\u2019r":-0.2,"\u2019s":-0.2,"\u2019u":-0.2,"\u2019v":-0.2,"\u2019w":-0.2,"\u2019x":-0.2,"\u2019y":-0.2,"\u2019z":-0.2,"\u2019\u00a3":-0.2,"\u2019$":-0.2,"\u2019\u20ac":-0.2,"\u2019.":-0.2,"\u2019-":-0.2,"\u2019_":-0.2,"\u2019\u00bf":-0.2,"\u2019\u00a1":-0.2,"\u2019+":-0.2,"\u2019=":-0.2,"\u2019*":-0.2,"\u2019)":-0.2,"\u2019]":-0.2,"\u201c0":-0.2,"\u201c1":-0.2,"\u201c2":-0.2,"\u201c3":-0.2,"\u201c4":-0.2,"\u201c5":-0.2,"\u201c6":-0.2,"\u201c7":-0.2,"\u201c8":-0.2,"\u201c9":-0.2,"\u201ca":-0.2,"\u201cc":-0.2,"\u201cd":-0.2,"\u201ce":-0.2,"\u201cg":-0.2,"\u201ci":-0.2,"\u201cj":-0.2,"\u201cm":-0.2,"\u201cn":-0.2,"\u201co":-0.2,"\u201cp":-0.2,"\u201cq":-0.2,"\u201cr":-0.2,"\u201cs":-0.2,"\u201cu":-0.2,"\u201cv":-0.2,"\u201cw":-0.2,"\u201cx":-0.2,"\u201cy":-0.2,"\u201cz":-0.2,"\u201c\u00a3":-0.2,"\u201c$":-0.2,"\u201c\u20ac":-0.2,"\u201c.":-0.2,"\u201c-":-0.2,"\u201c_":-0.2,"\u201c\u00bf":-0.2,"\u201c\u00a1":-0.2,"\u201c@":-0.2,"\u201c'":-0.2,"\u201c\u2019":-0.2,"\u201c+":-0.2,"\u201c=":-0.2,"\u201c*":-0.2,"\u201d0":-0.2,"\u201d1":-0.2,"\u201d2":-0.2,"\u201d3":-0.2,"\u201d4":-0.2,"\u201d5":-0.2,"\u201d6":-0.2,"\u201d7":-0.2,"\u201d8":-0.2,"\u201d9":-0.2,"\u201da":-0.2,"\u201dc":-0.2,"\u201dd":-0.2,"\u201de":-0.2,"\u201dg":-0.2,"\u201di":-0.2,"\u201dj":-0.2,"\u201dm":-0.2,"\u201dn":-0.2,"\u201do":-0.2,"\u201dp":-0.2,"\u201dq":-0.2,"\u201dr":-0.2,"\u201ds":-0.2,"\u201du":-0.2,"\u201dv":-0.2,"\u201dw":-0.2,"\u201dx":-0.2,"\u201dy":-0.2,"\u201dz":-0.2,"\u201d\u00a3":-0.2,"\u201d$":-0.2,"\u201d\u20ac":-0.2,"\u201d.":-0.2,"\u201d-":-0.2,"\u201d_":-0.2,"\u201d\u00bf":-0.2,"\u201d\u00a1":-0.2,"\u201d+":-0.2,"\u201d=":-0.2,"\u201d*":-0.2,"\u201d)":-0.2,"\u201d]":-0.2,"+3":-0.2,"+7":-0.2,"+j":-0.2,"+x":-0.2,"+_":-0.2,"+?":-0.2,"+\u00bf":-0.2,"+'":-0.2,"+\"":-0.2,"+\u2018":-0.2,"+\u2019":-0.2,"+\u201c":-0.2,"+\u201d":-0.2,"+=":-0.2,"+)":-0.2,"+]":-0.2,"+}":-0.2,"=-":-0.2,"=?":-0.2,"=\u00bf":-0.2,"='":-0.2,"=\"":-0.2,"=\u2018":-0.2,"=\u2019":-0.2,"=\u201c":-0.2,"=\u201d":-0.2,"=+":-0.2,"=)":-0.2,"=]":-0.2,"*?":-0.2,"*\u00bf":-0.2,"*'":-0.2,"*\"":-0.2,"*\u2018":-0.2,"*\u2019":-0.2,"*\u201c":-0.2,"*\u201d":-0.2,"*)":-0.2,"*]":-0.2,"(0":-0.2,"(1":-0.2,"(2":-0.2,"(3":-0.2,"(4":-0.2,"(5":-0.2,"(6":-0.2,"(7":-0.2,"(8":-0.2,"(9":-0.2,"(a":-0.2,"(c":-0.2,"(d":-0.2,"(e":-0.2,"(i":-0.2,"(m":-0.2,"(n":-0.2,"(o":-0.2,"(q":-0.2,"(r":-0.2,"(s":-0.2,"(u":-0.2,"(v":-0.2,"(w":-0.2,"(x":-0.2,"(y":-0.2,"(z":-0.2,"(\u00a3":-0.2,"($":-0.2,"(\u20ac":-0.2,"(.":-0.2,"(-":-0.2,"(_":-0.2,"(@":-0.2,"('":-0.2,"(\"":-0.2,"(\u2019":-0.2,"(\u201d":-0.2,"(+":-0.2,"(=":-0.2,"(*":-0.2,"[0":-0.2,"[1":-0.2,"[2":-0.2,"[3":-0.2,"[4":-0.2,"[5":-0.2,"[6":-0.2,"[7":-0.2,"[8":-0.2,"[9":-0.2,"[a":-0.2,"[c":-0.2,"[d":-0.2,"[e":-0.2,"[i":-0.2,"[m":-0.2,"[n":-0.2,"[o":-0.2,"[q":-0.2,"[r":-0.2,"[s":-0.2,"[u":-0.2,"[v":-0.2,"[w":-0.2,"[x":-0.2,"[y":-0.2,"[z":-0.2,"[\u00a3":-0.2,"[$":-0.2,"[\u20ac":-0.2,"[.":-0.2,"[-":-0.2,"[_":-0.2,"[@":-0.2,"['":-0.2,"[\"":-0.2,"[\u2019":-0.2,"[\u201d":-0.2,"[+":-0.2,"[=":-0.2,"[*":-0.2,"{-":-0.2,"{+":-0.2,"\ue000?":-0.2,"\ue000'":-0.2,"\ue000\"":-0.2,"\ue000\u2018":-0.2,"\ue000\u2019":-0.2,"\ue000\u201c":-0.2,"\ue000\u201d":-0.2,"03":-0.13,"07":-0.13,"0j":-0.13,"0x":-0.13,"0_":-0.13,"0=":-0.13,"0}":-0.13,"27":-0.13,"33":-0.13,"37":-0.13,"3j":-0.13,"3x":-0.13,"3_":-0.13,"3=":-0.13,"3}":-0.13,"5j":-0.13,"5_":-0.13,"63":-0.13,"6j":-0.13,"6x":-0.13,"6_":-0.13,"6=":-0.13,"6}":-0.13,"77":-0.13,"83":-0.13,"87":-0.13,"8j":-0.13,"8x":-0.13,"8_":-0.13,"8=":-0.13,"8}":-0.13,"93":-0.13,"97":-0.13,"9j":-0.13,"9x":-0.13,"9_":-0.13,"9=":-0.13,"9}":-0.13,"a7":-0.13,"b3":-0.13,"b7":-0.13,"bj":-0.13,"bx":-0.13,"b_":-0.13,"b=":-0.13,"b}":-0.13,"c0":-0.13,"c1":-0.13,"c4":-0.13,"c6":-0.13,"c8":-0.13,"c9":-0.13,"ca":-0.13,"cc":-0.13,"cd":-0.13,"ce":-0.13,"cg":-0.13,"co":-0.13,"cq":-0.13,"c\u20ac":-0.13,"c%":-0.13,"c@":-0.13,"c{":-0.13,"dj":-0.13,"d_":-0.13,"e3":-0.13,"e7":-0.13,"ex":-0.13,"e=":-0.13,"e}":-0.13,"f0":-0.13,"f1":-0.13,"f4":-0.13,"f6":-0.13,"f8":-0.13,"f9":-0.13,"fa":-0.13,"fc":-0.13,"fd":-0.13,"fe":-0.13,"fg":-0.13,"fm":-0.13,"fn":-0.13,"fo":-0.13,"fp":-0.13,"fq":-0.13,"fr":-0.13,"fs":-0.13,"f\u00a3":-0.13,"f$":-0.13,"f\u20ac":-0.13,"f%":-0.13,"f?":-0.13,"f@":-0.13,"f\u2018":-0.13,"f\u201c":-0.13,"f{":-0.13,"g7":-0.13,"g)":-0.13,"g]":-0.13,"h7":-0.13,"j)":-0.13,"j]":-0.13,"l0":-0.13,"l6":-0.13,"l8":-0.13,"la":-0.13,"lb":-0.13,"lc":-0.13,"ld":-0.13,"le":-0.13,"lg":-0.13,"ll":-0.13,"lo":-0.13,"lq":-0.13,"lt":-0.13,"lu":-0.13,"lw":-0.13,"ly":-0.13,"lz":-0.13,"l\u20ac":-0.13,"l@":-0.13,"l&":-0.13,"l{":-0.13,"m7":-0.13,"n7":-0.13,"o3":-0.13,"o7":-0.13,"oj":-0.13,"ox":-0.13,"o_":-0.13,"o=":-0.13,"o}":-0.13,"p3":-0.13,"p7":-0.13,"pj":-0.13,"px":-0.13,"p_":-0.13,"p=":-0.13,"p}":-0.13,"q7":-0.13,"r0":-0.13,"r1":-0.13,"r4":-0.13,"r6":-0.13,"r8":-0.13,"r9":-0.13,"ra":-0.13,"rc":-0.13,"rd":-0.13,"re":-0.13,"rg":-0.13,"rm":-0.13,"rn":-0.13,"ro":-0.13,"rp":-0.13,"rq":-0.13,"rr":-0.13,"rs":-0.13,"r\u00a3":-0.13,"r$":-0.13,"r\u20ac":-0.13,"r%":-0.13,"r@":-0.13,"r{":-0.13,"sj":-0.13,"s_":-0.13,"t0":-0.13,"t6":-0.13,"t8":-0.13,"ta":-0.13,"tc":-0.13,"td":-0.13,"te":-0.13,"tg":-0.13,"to":-0.13,"tq":-0.13,"tu":-0.13,"tw":-0.13,"ty":-0.13,"tz":-0.13,"t\u20ac":-0.13,"t{":-0.13,"uj":-0.13,"u_":-0.13,"vj":-0.13,"v_":-0.13,"wj":-0.13,"w_":-0.13,"x0":-0.13,"x1":-0.13,"x4":-0.13,"x6":-0.13,"x8":-0.13,"x9":-0.13,"xa":-0.13,"xc":-0.13,"xd":-0.13,"xe":-0.13,"xg":-0.13,"xo":-0.13,"xq":-0.13,"x\u20ac":-0.13,"x%":-0.13,"x@":-0.13,"x{":-0.13,"z7":-0.13,"\u00a30":-0.13,"\u00a31":-0.13,"\u00a34":-0.13,"\u00a36":-0.13,"\u00a38":-0.13,"\u00a39":-0.13,"\u00a3a":-0.13,"\u00a3c":-0.13,"\u00a3d":-0.13,"\u00a3e":-0.13,"\u00a3g":-0.13,"\u00a3o":-0.13,"\u00a3q":-0.13,"\u00a3\u20ac":-0.13,"\u00a3%":-0.13,"\u00a3@":-0.13,"\u00a3{":-0.13,"$j":-0.13,"$_":-0.13,"\u20ac0":-0.13,"\u20ac1":-0.13,"\u20ac4":-0.13,"\u20ac6":-0.13,"\u20ac8":-0.13,"\u20ac9":-0.13,"\u20aca":-0.13,"\u20acc":-0.13,"\u20acd":-0.13,"\u20ace":-0.13,"\u20acg":-0.13,"\u20aco":-0.13,"\u20acq":-0.13,"\u20ac\u20ac":-0.13,"\u20ac%":-0.13,"\u20ac@":-0.13,"\u20ac{":-0.13,"%3":-0.13,"%j":-0.13,"%x":-0.13,"%_":-0.13,"%'":-0.13,"%\u2019":-0.13,"%=":-0.13,"%}":-0.13,"_0":-0.13,"_6":-0.13,"_8":-0.13,"_a":-0.13,"_b":-0.13,"_c":-0.13,"_d":-0.13,"_e":-0.13,"_g":-0.13,"_l":-0.13,"_o":-0.13,"_q":-0.13,"_t":-0.13,"_u":-0.13,"_w":-0.13,"_y":-0.13,"_z":-0.13,"_\u20ac":-0.13,"_@":-0.13,"_&":-0.13,"_{":-0.13,"?@":-0.13,"?'":-0.13,"?\u2019":-0.13,"?)":-0.13,"?]":-0.13,"?}":-0.13,"\u00bfj":-0.13,"\u00bf)":-0.13,"\u00bf]":-0.13,"\u00bf}":-0.13,"'@":-0.13,"''":-0.13,"'\u2019":-0.13,"'}":-0.13,"\"@":-0.13,"\"'":-0.13,"\"\u2019":-0.13,"\"}":-0.13,"\u2018f":-0.13,"\u2018%":-0.13,"\u2018?":-0.13,"\u2018&":-0.13,"\u2018\u2018":-0.13,"\u2018\u201c":-0.13,"\u2018(":-0.13,"\u2018{":-0.13,"\u2019@":-0.13,"\u2019'":-0.13,"\u2019\u2019":-0.13,"\u2019}":-0.13,"\u201d@":-0.13,"\u201d'":-0.13,"\u201d\u2019":-0.13,"\u201d}":-0.13,"=0":-0.13,"=1":-0.13,"=4":-0.13,"=6":-0.13,"=8":-0.13,"=9":-0.13,"=a":-0.13,"=c":-0.13,"=d":-0.13,"=e":-0.13,"=g":-0.13,"=o":-0.13,"=q":-0.13,"=\u20ac":-0.13,"=%":-0.13,"=@":-0.13,"={":-0.13,"(f":-0.13,"(g":-0.13,"(%":-0.13,"(?":-0.13,"(\u00bf":-0.13,"(&":-0.13,"(\u2018":-0.13,"(\u201c":-0.13,"((":-0.13,"({":-0.13,"))":-0.13,")]":-0.13,"[f":-0.13,"[g":-0.13,"[%":-0.13,"[?":-0.13,"[\u00bf":-0.13,"[&":-0.13,"[\u2018":-0.13,"[\u201c":-0.13,"[(":-0.13,"[{":-0.13,"{0":-0.13,"{1":-0.13,"{4":-0.13,"{6":-0.13,"{8":-0.13,"{9":-0.13,"{a":-0.13,"{c":-0.13,"{d":-0.13,"{e":-0.13,"{g":-0.13,"{o":-0.13,"{q":-0.13,"{\u20ac":-0.13,"{%":-0.13,"{?":-0.13,"{\u00bf":-0.13,"{\u2018":-0.13,"{\u201c":-0.13,"{{":-0.13,"}3":-0.13,"}7":-0.13,"}j":-0.13,"}x":-0.13,"}_":-0.13,"}'":-0.13,"}\u2019":-0.13,"}=":-0.13,"})":-0.13,"}]":-0.13,"}}":-0.13};
+function kern(left,right){
+ if(!compact()||!kerning.checked||!left)return 0;
+ const gap=Number(pitch.value);
+ return Math.max(-gap*.8,kernPairs[left+right]??0)/(1+gap);
+}
+const width=c=>joinedPair(c)?1+1/(1+Number(pitch.value)):narrow(c)?1-.5/(1+Number(pitch.value)):tight(c)?1-1/(1+Number(pitch.value)):c===hy||c==='&'||(!compact()&&'mw'.includes(c))?2:1, span=s=>Array.from(s).reduce((a,c,i,t)=>a+width(c)+kern(t[i-1],c),0);
+const unicodeNames=[[" ", "SPACE"], ["!", "EXCLAMATION MARK"], ["\"", "QUOTATION MARK"], ["$", "DOLLAR SIGN"], ["%", "PERCENT SIGN"], ["&", "AMPERSAND"], ["'", "APOSTROPHE"], ["(", "LEFT PARENTHESIS"], [")", "RIGHT PARENTHESIS"], ["*", "ASTERISK"], ["+", "PLUS SIGN"], ["-", "HYPHEN-MINUS"], [".", "FULL STOP"], ["0", "DIGIT ZERO"], ["1", "DIGIT ONE"], ["2", "DIGIT TWO"], ["3", "DIGIT THREE"], ["4", "DIGIT FOUR"], ["5", "DIGIT FIVE"], ["6", "DIGIT SIX"], ["7", "DIGIT SEVEN"], ["8", "DIGIT EIGHT"], ["9", "DIGIT NINE"], ["=", "EQUALS SIGN"], ["?", "QUESTION MARK"], ["@", "COMMERCIAL AT"], ["[", "LEFT SQUARE BRACKET"], ["]", "RIGHT SQUARE BRACKET"], ["_", "LOW LINE"], ["a", "LATIN SMALL LETTER A"], ["b", "LATIN SMALL LETTER B"], ["c", "LATIN SMALL LETTER C"], ["d", "LATIN SMALL LETTER D"], ["e", "LATIN SMALL LETTER E"], ["f", "LATIN SMALL LETTER F"], ["g", "LATIN SMALL LETTER G"], ["h", "LATIN SMALL LETTER H"], ["i", "LATIN SMALL LETTER I"], ["j", "LATIN SMALL LETTER J"], ["k", "LATIN SMALL LETTER K"], ["l", "LATIN SMALL LETTER L"], ["m", "LATIN SMALL LETTER M"], ["n", "LATIN SMALL LETTER N"], ["o", "LATIN SMALL LETTER O"], ["p", "LATIN SMALL LETTER P"], ["q", "LATIN SMALL LETTER Q"], ["r", "LATIN SMALL LETTER R"], ["s", "LATIN SMALL LETTER S"], ["t", "LATIN SMALL LETTER T"], ["u", "LATIN SMALL LETTER U"], ["v", "LATIN SMALL LETTER V"], ["w", "LATIN SMALL LETTER W"], ["x", "LATIN SMALL LETTER X"], ["y", "LATIN SMALL LETTER Y"], ["z", "LATIN SMALL LETTER Z"], ["{", "LEFT CURLY BRACKET"], ["}", "RIGHT CURLY BRACKET"], ["\u00a1", "INVERTED EXCLAMATION MARK"], ["\u00a3", "POUND SIGN"], ["\u00bf", "INVERTED QUESTION MARK"], ["\u2018", "LEFT SINGLE QUOTATION MARK"], ["\u2019", "RIGHT SINGLE QUOTATION MARK"], ["\u201c", "LEFT DOUBLE QUOTATION MARK"], ["\u201d", "RIGHT DOUBLE QUOTATION MARK"], ["\u20ac", "EURO SIGN"]];
+const unicodeToggle=el('unicode');
+glyphs['‘']='M0 -3.6 A1 1 0 0 0 -1 -2.6';
+glyphs['’']='M1 -2.6 A1 1 0 0 1 0 -1.6';
+glyphs['“']=glyphs['‘']+' M0 -3.6 V-2.6';
+glyphs['”']='M0 -2.6 V-1.6 '+glyphs['’'];
+glyphs["'"]=glyphs['’'];
+glyphs['"']=glyphs['”'];
+const keys='abcdefghijklmnopqrstuvwxyz0123456789£$€%.-_?¿!¡@&\'"‘’“”+=*()[]{}';
+const groups=[keys.slice(0,26),keys.slice(26,36),keys.slice(36,40),keys.slice(40,58),keys.slice(58)];
+const presets={letters:groups[0],digits:groups[1],punct:groups[3],abc:[...groups.slice(0,3),groups[3].slice(0,-3).replace('&',''),groups[3].slice(-3),groups[4],'& '+joined].join('\n')};
+const play=el('play');
+let frame,original;
+function stopWriting(){
+ cancelAnimationFrame(frame);
+ if(original){canvas.replaceChildren(original);original=null}
+ play.textContent='▶ Play';
+}
+play.onclick=()=>{
+ if(original){stopWriting();return}
+ original=canvas.firstChild;
+ const sheet=original.cloneNode(true), layer=sheet.lastElementChild;
+ canvas.replaceChildren(sheet);
+ play.textContent='■ Stop';
+ // Each absolute moveto marks a pen lift. Allocate time by distance within a glyph.
+ const queue=Array.from(layer.children,path=>{
+  const strokes=path.getAttribute('d').split(/(?=M)/).map(d=>{
+   const pen=path.cloneNode(false);
+   pen.setAttribute('d',d);
+   path.before(pen);
+   const length=pen.getTotalLength();
+   pen.style.visibility='hidden';
+   pen.style.strokeDasharray=length+' '+(length+1);
+   return {pen,length};
+  });
+  path.remove();
+  return strokes;
+ });
+ let start,done=0;
+ function tick(now){
+  start??=now;
+  const elapsed=(now-start)/500;
+  while(done<Math.floor(elapsed)&&done<queue.length){
+   for(const {pen} of queue[done++])pen.removeAttribute('style');
+  }
+  if(done===queue.length){stopWriting();return}
+  const strokes=queue[done],duration=460-30*(strokes.length-1);
+  const total=strokes.reduce((sum,s)=>sum+s.length,0);
+  let ms=(elapsed-done)*500;
+  for(const {pen,length} of strokes){
+   const time=duration*length/total;
+   if(ms<=0)break;
+   if(ms>=time)pen.removeAttribute('style');
+   else{
+    pen.style.visibility='visible';
+    pen.style.strokeDashoffset=length*(1-ms/time);
+   }
+   ms-=time+30;
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+};
+function draw(){
+ kerning.disabled=!compact();
+ stopWriting();
+ entry.rows=Math.min(8,Math.max(2,entry.value.split('\n').length));
+
+ const gap=+pitch.value,p=1+gap;
+ const fmt=n=>+n.toFixed(4);
+ const variable={'1.3':p/2,'.6':gap,'1.6':p-.5,'2.6':p,'3.6':p+.5,'4.6':p+1};
+ // Convert the original radius-one paths into diameter-one coordinates.
+ // SVG arc rotation and flags are dimensionless.
+ function calibrated(path){
+  let command='',index=0;
+  return path.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)/g).map(token=>{
+   if(/^[a-zA-Z]$/.test(token)){command=token.toUpperCase();index=0;return token}
+   const i=index++;
+   if(command==='A' && i%7>=2 && i%7<=4)return token;
+   const key=token.replace('-','');
+   return fmt((token.startsWith('-')?-1:1)*(variable[key]??Number(key)/2));
+  }).join(' ')
+ }
+
+
+
+ const current=Object.fromEntries(Object.entries(compact()?{...glyphs,...proportional,...compactForms}:prop()?{...glyphs,...proportional}:alt.value==='alternative'?{...glyphs,...variants}:glyphs).map(([c,d])=>[c,calibrated(d)]));
+ if(prop()){
+  current[hy]=calibrated('M-1 -3.6 V1 M-1 0 A1 1 0 0 1 1 0 A1 1 0 0 0 3 0 M3 -1 V3.6');
+  current['&']=calibrated('M1 0 A1 1 0 0 1 -1 0 V-2.6 A1 1 0 0 1 1 -2.6 V0 A1 1 0 0 0 2 1 M-1 -2.6 A1 1 0 0 0 0 -1.6 H2');
+ }
+ el('weight').textContent=Number(stroke.value).toFixed(2);
+ el('value').textContent=gap.toFixed(2);
+ el('hyIcon').innerHTML=icon(current[hy]);
+ el('ampIcon').innerHTML=icon(current['&']);
+ const text=entry.value.toLowerCase().replaceAll(joined,hy).replace(/\u200d/g,'').replace(/\t/g,'    ').replace(/\u00a0/g,' ');
+ const missing=new Set(), lines=[], available=canvas.clientWidth-parseFloat(getComputedStyle(canvas).paddingLeft)*2, limit=Math.max(14,Math.floor(available/30));
+ for(const line of text.split('\n')){
+  if(line===groups[0]){lines.push(line);continue}
+  let row='',n=0;
+  for(const word of line.match(/ +|[^ ]+/gu)||[]){
+   if(n && word[0]!=' ' && n+span(word)>limit){lines.push(row.trimEnd());row='';n=0}
+   for(const c of word){
+    if(n+width(c)+kern(row.slice(-1),c)>limit){lines.push(row);row='';n=0;if(c===' ')continue}
+    n+=width(c)+kern(row.slice(-1),c);row+=c;
+   }
+  }
+  lines.push(row)
+ }
+ const cols=lines.reduce((a,l)=>Math.max(a,span(l)),1),w=cols*p+1,h=lines.length*3*p+1;
+ function renderGlyph(c,x,y){
+   let bg='',ink='';
+   if(discs.checked&&narrow(c)){
+    const right=rightHalf(c),cx=fmt(x-(right?.5:0));
+    for(let k=-1;k<=1;k++)bg+='<path d="M'+cx+' '+fmt(y+k*p-.5)+'a.5 .5 0 0 '+(right?1:0)+' 0 1Z"/>';
+   }else if(discs.checked&&!tight(c))for(let j=0;j<width(c);j++)for(let k=-1;k<=1;k++)bg+='<circle cx="'+fmt(x+j*(joinedPair(c)?1:p))+'" cy="'+fmt(y+k*p)+'" r="0.5"/>';
+   const d=current[c];
+   if(d){
+
+    const off=/[a-z]/.test(c)&&!'fgijrtvy'.includes(c)?0.5:0;
+    ink+='<path transform="translate('+fmt(x-off-(tight(c)||narrow(c)&&rightHalf(c)?.5:0))+' '+fmt(y)+')'+(')]{'.includes(c)?' scale(-1 1)':'')+'" d="'+d+'"/>';
+   }
+   return {bg,ink}
+ }
+ el('mapping').hidden=!unicodeToggle.checked;
+ if(unicodeToggle.checked){
+  el('mapLabel').textContent=alt.value[0].toUpperCase()+alt.value.slice(1)+' · '+unicodeNames.length+' characters + 1 ligature';
+  const rows=[...unicodeNames,[joined,'LATIN SMALL LETTER H<br>ZERO WIDTH JOINER<br>LATIN SMALL LETTER Y']];
+  el('mapRows').innerHTML=rows.map(([str,name])=>{
+   const codes=Array.from(str,ch=>'<code>U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')+'</code>').join(' ');
+   const c=str===joined?hy:str;
+   const {bg,ink}=renderGlyph(c,(1-width(c))*p/2,0);
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.1 '+(-p-1.1)+' 4.2 '+(2*p+2.2)+'"><g fill="red" opacity=".16">'+bg+'</g><g fill="none" stroke="#142338" stroke-width="'+Number(stroke.value)+'" stroke-linecap="round" stroke-linejoin="round">'+ink+'</g></svg>';
+   return '<tr><td>'+codes+'</td><td>'+name+'</td><td>'+svg+'</td></tr>';
+  }).join('');
+ }
+ let bg='',ink='',num=0;
+ lines.forEach((line,i)=>{
+  let x=(w-p*span(line)+p)/2,y=.5+p*(1.5+i*3);
+  let previous="";
+  for(const c of line){
+   x+=kern(previous,c)*p;previous=c;
+   const part=renderGlyph(c,x,y);
+   bg+=part.bg;ink+=part.ink;
+   if(part.ink)num++;else if(c!==' ')missing.add(c);
+   x+=width(c)*p
+  }
+ });
+ el('styleName').textContent=compact()?'Compact · single-unit m and w':prop()?'Proportional · I10 and quarter arcs':alt.value==='alternative'?'Alternative · original s and z, small & and large currencies':'Standard · S1 and Z1, large &';
+ el('message').textContent=missing.size?'Unsupported characters left blank · '+[...missing].join(' '):'';
+ el('count').textContent=num+(num===1?' glyph':' glyphs');
+ play.disabled=el('save').disabled=!num;
+ if(!text){canvas.textContent='Your lettering will appear here';return}
+ canvas.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hydrogenie lettering" width="'+Math.round(w*120)+'" height="'+Math.round(h*120)+'" viewBox="0 0 '+fmt(w)+' '+fmt(h)+'"><g fill="red" opacity=".16">'+bg+'</g><g fill="none" stroke="#142338" stroke-width="'+Number(stroke.value)+'"  stroke-linecap="round" stroke-linejoin="round">'+ink+'</g></svg>';
+ canvas.firstChild.style.maxWidth=Math.round(w*72)+'px';
+}
+function setText(s){entry.value=s;entry.focus();entry.setSelectionRange(s.length,s.length);draw()}
+function insert(value){
+ const a=entry.selectionStart,b=entry.selectionEnd;
+ entry.setRangeText(value,a,b,'end');entry.focus();draw()
+}
+el('ampKey').onclick=()=>insert('&');
+el('hyKey').onclick=()=>insert(joined);
+for(const c of keys.replace('&','')){
+ const b=document.createElement('button');b.textContent=c;b.onclick=()=>insert(c);el('shelf').append(b)
+}
+el('sample').onclick=()=>setText(joined+'drogenie & jazz');
+for(const [id,value] of Object.entries(presets)) el(id).onclick=()=>setText(value);
+el('clear').onclick=()=>setText('');
+el('reset').onclick=()=>{pitch.value='0.5';stroke.value='0.25';draw()};
+el('save').onclick=()=>{
+ const svg=(original||canvas.firstChild).cloneNode(true);svg.removeAttribute('style');
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+ const a=document.createElement('a');a.href=url;a.download='Hydrogenie-'+alt.value+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+};
+for(const node of [entry,pitch,alt,discs,kerning,stroke,unicodeToggle])node.addEventListener('input',draw);
+window.addEventListener('resize',draw);draw()
+</script></html>
